@@ -124,7 +124,12 @@ final class SiteDatabaseIntegrationTest extends DatabaseTestCase
         // 3. ZoneRepository + MediaUsageRepository zone tracking
         $renderer = new Renderer(new BlockRegistry(), new HtmlSanitizer());
         $usage = new MediaUsageRepository($this->connection);
-        $zones = new ZoneRepository($this->connection, $renderer, $usage);
+        $zoneHooks = new \Prime\Hooks\Hooks();
+        $zoneEvents = [];
+        $zoneHooks->on('zone.saved', static function (mixed ...$args) use (&$zoneEvents): void {
+            $zoneEvents[] = $args;
+        });
+        $zones = new ZoneRepository($this->connection, $renderer, $usage, hooks: $zoneHooks);
 
         $saved = $zones->save('sidebar', [
             'version' => 1,
@@ -133,6 +138,10 @@ final class SiteDatabaseIntegrationTest extends DatabaseTestCase
             ],
         ]);
         $this->assertSame(1, $saved['block_count']);
+        // 1.0.3: saving a zone is announced so the page cache (and plugins) can purge.
+        $this->assertCount(1, $zoneEvents);
+        $this->assertSame('sidebar', $zoneEvents[0][0]);
+        $this->assertIsInt($zoneEvents[0][2]);
         $this->assertStringContainsString('Bienvenue dans la sidebar.', $zones->renderLive('sidebar'));
 
         // 4. RedirectRepository chain shortening + hit increment

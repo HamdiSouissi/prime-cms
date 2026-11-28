@@ -253,6 +253,7 @@ Tout écouteur ou filtre enregistré via `$context->hooks()` (ou pendant l'exéc
 |------|------|------------|---------------|
 | `theme.booted` | Événement | `string $slug`, `Prime\Themes\ThemeManifest $manifest`, `?Prime\Themes\ThemeManifest $parent` | Après le démarrage réussi du thème actif (et de son parent éventuel). |
 | `theme.activated` | Événement | `string $newSlug`, `?string $previousSlug`, `Prime\Themes\ThemeManifest $manifest` | Après activation et publication des assets d'un thème. |
+| `zone.saved` | Événement | `string $slug`, `string $theme`, `int $zoneId` | Après l'enregistrement d'une zone du thème (`ZoneRepository::save()`). Le cache de pages est purgé en entier. Depuis 1.0.3. |
 | `theme.installed` | Événement | `Prime\Themes\ThemeManifest $manifest`, `bool $replaced`, `?string $previousVersion` | Après installation ou mise à jour d'un thème depuis une archive ZIP. |
 | `theme.deleted` | Événement | `string $slug` | Après suppression d'un thème inactif et nettoyage de ses options/assets. |
 

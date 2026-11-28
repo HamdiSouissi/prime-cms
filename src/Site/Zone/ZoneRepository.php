@@ -9,6 +9,7 @@ use DateTimeZone;
 use InvalidArgumentException;
 use Prime\Database\Connection;
 use Prime\Editor\Renderer;
+use Prime\Hooks\Hooks;
 use Prime\Media\MediaUsageRepository;
 use Prime\Themes\ThemeManager;
 
@@ -25,6 +26,7 @@ final class ZoneRepository
         private readonly Renderer $renderer,
         private readonly ?MediaUsageRepository $mediaUsage = null,
         private readonly ?ThemeManager $themes = null,
+        private readonly ?Hooks $hooks = null,
     ) {
     }
 
@@ -196,6 +198,9 @@ final class ZoneRepository
             $this->mediaUsage->syncForZoneDocument($zoneId, $doc);
         }
         unset($this->loaded[$themeSlug]);
+
+        // Zones are rendered on every public page: listeners (page cache, plugins) must know.
+        $this->hooks?->emit('zone.saved', $cleanSlug, $themeSlug, $zoneId);
 
         return [
             'id' => $zoneId,
