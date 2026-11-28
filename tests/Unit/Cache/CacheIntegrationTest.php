@@ -155,6 +155,36 @@ final class CacheIntegrationTest extends TestCase
         $this->assertNull($data->namespace('content')->get('count'));
     }
 
+    /**
+     * @return iterable<string, array{0: string}>
+     */
+    public static function siteWideEvents(): iterable
+    {
+        foreach (['menu.updated', 'menu.item_created', 'menu.item_deleted', 'customize.saved', 'zone.saved'] as $event) {
+            yield $event => [$event];
+        }
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('siteWideEvents')]
+    public function testSiteWideChangesPurgeEveryCachedPage(string $event): void
+    {
+        $hooks = new Hooks();
+        $data = new ArrayCache();
+        $pages = new PageCache($this->tempDir . '/sitewide', true, 300, $hooks);
+        $manager = new CacheManager($data, $pages, 'array', $hooks);
+        (new CachePurgeSubscriber($pages, $manager))->register($hooks);
+
+        $pages->store(Request::create('GET', '/'), Response::html('Accueil'));
+        $pages->store(Request::create('GET', '/contact'), Response::html('Contact'));
+        $data->namespace('zones')->set('footer', 'ancien');
+
+        $hooks->emit($event, 'footer', 'aurora', 3);
+
+        $this->assertNull($pages->lookup(Request::create('GET', '/')), $event . ' purge l’accueil');
+        $this->assertNull($pages->lookup(Request::create('GET', '/contact')), $event . ' purge toutes les pages');
+        $this->assertNull($data->namespace('zones')->get('footer'));
+    }
+
     private function makeEntry(string $slug): Entry
     {
         return Entry::fromRow([

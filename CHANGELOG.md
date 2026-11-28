@@ -4,6 +4,19 @@ Toutes les versions de Prime CMS. Le détail de chaque phase (livrables, tests, 
 [`docs/phases/`](docs/phases/). Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/)
 et les numéros [SemVer](https://semver.org/lang/fr/).
 
+## [1.0.3] — 2026-11-28
+
+### Ajouté
+- Événement `zone.saved` (`$slug`, `$theme`, `$zoneId`), émis par `ZoneRepository::save()`.
+
+### Corrigé
+- **Cache de pages et éléments communs à tout le site** : enregistrer un menu, un élément de menu,
+  la personnalisation du thème ou une zone ne vidait que les caches de données ; les pages déjà en
+  cache gardaient l'ancien menu ou l'ancienne zone jusqu'à leur expiration (10 minutes par défaut).
+  Ces événements purgent maintenant tout le cache de pages, comme les réglages le faisaient déjà.
+  Les plugins qui rendent du contenu dans les zones (Prime Builder) n'ont plus besoin de couper le
+  cache du site quand une zone est enregistrée.
+
 ## [1.0.2] — 2026-11-21
 
 Correctifs de sécurité signalés par la revue du plugin Prime Builder, et isolement à tort de plugins sous charge.

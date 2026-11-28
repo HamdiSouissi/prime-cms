@@ -67,6 +67,17 @@ final class CachePurgeSubscriber
             });
         }
 
+        // Menus, zones and customizer values are rendered on every public page: purge the
+        // full-page cache too (since 1.0.3 — before, cached pages kept the previous menu or
+        // zone until their TTL). Settings already purge it in CacheServiceProvider.
+        $siteWideEvents = ['menu.updated', 'menu.item_created', 'menu.item_deleted', 'customize.saved', 'zone.saved'];
+        foreach ($siteWideEvents as $event) {
+            $hooks->on($event, function (): void {
+                $this->manager->namespace('zones')->flush();
+                $this->pages->purgeAll();
+            });
+        }
+
         // Media alt/caption changes are reflected in already-rendered pages.
         $hooks->on('media.updated', function (): void {
             $this->manager->namespace('media')->flush();

@@ -144,6 +144,7 @@ final class SiteServiceProvider extends ServiceProvider
                 renderer: $c->get(Renderer::class),
                 mediaUsage: $usage instanceof MediaUsageRepository ? $usage : null,
                 themes: $themes instanceof ThemeManager ? $themes : null,
+                hooks: $c->has(Hooks::class) ? $c->get(Hooks::class) : null,
             );
         });
 
